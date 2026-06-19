@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON BEAT SLICER</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Orbitron & Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Orbitron:wght@500;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05020c;
+            overflow-x: hidden;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Neon Glow Effects */
+        .neon-border-cyan {
+            box-shadow: 0 0 10px #00f0ff, inset 0 0 5px #00f0ff;
+        }
+        .neon-border-magenta {
+            box-shadow: 0 0 10px #ff007f, inset 0 0 5px #ff007f;
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 8px #00f0ff;
+        }
+        .neon-text-magenta {
+            text-shadow: 0 0 8px #ff007f;
+        }
+        .neon-text-red {
+            text-shadow: 0 0 10px #ff2c2c, 0 0 20px #ff2c2c;
+        }
+        /* Glitch animations */
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+        .glitch-active {
+            animation: glitch 0.15s infinite;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col justify-between select-none">
+
+    <header class="p-4 border-b border-purple-900 bg-opacity-30 bg-black backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl md:text-3xl font-orbitron font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 neon-text-cyan">
+                NEON BEAT SLICER
+            </h1>
+            <div class="flex items-center space-x-2 bg-purple-950 bg-opacity-50 px-3 py-1.5 rounded-lg border border-purple-800">
+                <span id="systemLed" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="systemStatusText" class="text-xs uppercase tracking-wider font-semibold text-purple-200">System Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 items-stretch justify-center">
+        
+        <!-- Left Panel: Score and Stats -->
+        <div class="w-full lg:w-1/4 flex flex-col gap-4">
+            <div class="bg-black/40 border border-purple-900 rounded-2xl p-5 flex flex-col gap-4 backdrop-blur-sm">
+                <h2 class="text-xs font-orbitron uppercase tracking-widest text-purple-400 font-bold">STATUS DASHBOARD</h2>
+                
+                <div>
+                    <div class="text-xs text-purple-300">SCORE</div>
+                    <div id="scoreVal" class="text-4xl font-orbitron font-black text-cyan-400 neon-text-cyan">0000000</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-purple-950/40 p-2 rounded-xl border border-purple-900">
+                        <div class="text-[10px] text-purple-400">COMBO</div>
+                        <div id="comboVal" class="text-xl font-orbitron font-bold text-pink-500 neon-text-magenta">0</div>
+                    </div>
+                    <div class="bg-purple-950/40 p-2 rounded-xl border border-purple-900">
+                        <div class="text-[10px] text-purple-400">MAX COMBO</div>
+                        <div id="maxComboVal" class="text-xl font-orbitron font-bold text-purple-200">0</div>
+                    </div>
+                </div>
+
+                <div class="border-t border-purple-900 pt-3 flex flex-col gap-1.5 text-xs text-purple-300">
+                    <div class="flex justify-between"><span class="text-cyan-400">PERFECT</span><span id="statPerfect" class="font-bold">0</span></div>
+                    <div class="flex justify-between"><span class="text-emerald-400">GREAT</span><span id="statGreat" class="font-bold">0</span></div>
+                    <div class="flex justify-between"><span class="text-yellow-400">GOOD</span><span id="statGood" class="font-bold">0</span></div>
+                    <div class="flex justify-between"><span class="text-rose-500">MISS</span><span id="statMiss" class="font-bold">0</span></div>
+                </div>
+            </div>
+
+            <!-- Controller mapping Info -->
+            <div class="bg-black/40 border border-purple-900 rounded-2xl p-5 hidden lg:block text-xs text-purple-300 space-y-3">
+                <h3 class="font-orbitron font-bold text-pink-400">SYSTEM CONTROLS</h3>
+                <p>라인별로 매핑된 키보드를 누르거나 직접 화면을 터치하세요:</p>
+                <div class="grid grid-cols-4 gap-1 text-center font-bold text-sm">
+                    <div class="bg-pink-950/60 border border-pink-500 text-pink-400 p-2 rounded">D</div>
+                    <div class="bg-cyan-950/60 border border-cyan-500 text-cyan-400 p-2 rounded">F</div>
+                    <div class="bg-yellow-950/60 border border-yellow-500 text-yellow-400 p-2 rounded">J</div>
+                    <div class="bg-emerald-950/60 border border-emerald-500 text-emerald-400 p-2 rounded">K</div>
+                </div>
+                <p class="text-[10px] opacity-70">팁: 오디오 볼륨을 켜고 리듬에 맞춰 보세요!</p>
+            </div>
+        </div>
+
+        <div class="flex-grow flex flex-col items-center justify-center relative min-h-[500px]">
+            <!-- Neon Frame around Canvas -->
+            <div class="relative w-full max-w-[450px] aspect-[4/5] bg-black/80 rounded-3xl border-2 border-purple-700 overflow-hidden shadow-2xl shadow-purple-950/50 flex flex-col">
+                
+                <!-- Floating top-HUD (Quit button & Life Display) -->
+                <div id="gamePlayHUD" class="absolute top-4 left-4 right-4 flex justify-between items-center pointer-events-none z-10 hidden">
+                    <!-- Quit Button -->
+                    <button id="btnQuit" onclick="quitGame()" class="pointer-events-auto px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-800 text-rose-300 text-xs font-orbitron font-bold hover:bg-rose-800/40 hover:scale-105 active:scale-95 transition-all">
+                        QUIT
+                    </button>
+                    <!-- Life system indicator (5 strikes limit) -->
+                    <div id="lifeMeter" class="flex items-center space-x-1.5 bg-black/60 px-2.5 py-1.5 rounded-lg border border-purple-900/60">
+                        <span id="signalStabilityLabel" class="text-[9px] font-orbitron text-purple-400 mr-1.5">SIGNAL STABILITY</span>
+                        <div id="lifeContainer" class="flex space-x-1">
+                            <span class="w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150"></span>
+                            <span class="w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150"></span>
+                            <span class="w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150"></span>
+                            <span class="w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150"></span>
+                            <span class="w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Canvas -->
+                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Floating overlay for feedback -->
+                <div id="judgmentOverlay" class="absolute top-1/2 left-0 right-0 text-center pointer-events-none transform -translate-y-1/2 select-none z-10">
+                    <div id="judgmentText" class="text-4xl font-orbitron font-black uppercase tracking-widest scale-75 opacity-0 transition-all duration-75"></div>
+                    <div id="comboCounter" class="text-lg font-orbitron font-bold text-purple-200 mt-1 opacity-0"></div>
+                </div>
+
+                <!-- Touch Buttons Overlay -->
+                <div class="absolute bottom-0 left-0 right-0 h-24 grid grid-cols-4 pointer-events-auto border-t border-purple-900/40 bg-gradient-to-t from-black/80 to-transparent">
+                    <button id="btnLane0" class="flex flex-col items-center justify-end pb-3 hover:bg-pink-500/10 active:bg-pink-500/30 transition-colors focus:outline-none">
+                        <span class="text-[10px] text-pink-500 font-orbitron font-black px-2 py-0.5 bg-pink-950/40 rounded border border-pink-900 mb-1 lg:hidden">D</span>
+                    </button>
+                    <button id="btnLane1" class="flex flex-col items-center justify-end pb-3 hover:bg-cyan-500/10 active:bg-cyan-500/30 transition-colors focus:outline-none">
+                        <span class="text-[10px] text-cyan-500 font-orbitron font-black px-2 py-0.5 bg-cyan-950/40 rounded border border-cyan-900 mb-1 lg:hidden">F</span>
+                    </button>
+                    <button id="btnLane2" class="flex flex-col items-center justify-end pb-3 hover:bg-yellow-500/10 active:bg-yellow-500/30 transition-colors focus:outline-none">
+                        <span class="text-[10px] text-yellow-500 font-orbitron font-black px-2 py-0.5 bg-yellow-950/40 rounded border border-yellow-900 mb-1 lg:hidden">J</span>
+                    </button>
+                    <button id="btnLane3" class="flex flex-col items-center justify-end pb-3 hover:bg-emerald-500/10 active:bg-emerald-500/30 transition-colors focus:outline-none">
+                        <span class="text-[10px] text-emerald-500 font-orbitron font-black px-2 py-0.5 bg-emerald-950/40 rounded border border-emerald-900 mb-1 lg:hidden">K</span>
+                    </button>
+                </div>
+
+                <!-- Intro/Start Overlay -->
+                <div id="startScreen" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 text-center z-20 transition-opacity duration-300">
+                    <div class="mb-4">
+                        <span class="text-[10px] font-orbitron text-cyan-400 tracking-widest px-3 py-1 bg-cyan-950/50 rounded-full border border-cyan-800">HTML5 SYNTH RHYTHM</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-orbitron font-black tracking-wider text-pink-500 neon-text-magenta mb-2">NEON BEAT SLICER</h2>
+                    <p class="text-xs text-purple-300 max-w-sm mb-6 leading-relaxed">자체 사운드 엔진이 탑재된 네온 리듬 게임입니다. 원하는 레벨을 선택해 전장을 정복하세요!</p>
+                    
+                    <div class="w-full max-w-xs flex flex-col gap-2">
+                        <button onclick="startGame('easy')" class="py-2 px-4 rounded-xl border border-emerald-500 bg-emerald-950/40 hover:bg-emerald-500/30 text-emerald-400 font-orbitron font-bold transition-all hover:scale-105 text-sm">
+                            EASY (쉬움)
+                        </button>
+                        <button onclick="startGame('normal')" class="py-2 px-4 rounded-xl border border-cyan-500 bg-cyan-950/40 hover:bg-cyan-500/30 text-cyan-400 font-orbitron font-bold transition-all hover:scale-105 text-sm">
+                            NORMAL (보통)
+                        </button>
+                        <button onclick="startGame('hard')" class="py-2 px-4 rounded-xl border border-pink-500 bg-pink-950/40 hover:bg-pink-500/30 text-pink-400 font-orbitron font-bold transition-all hover:scale-105 text-sm">
+                            GLITCH HARD (어려움 ★)
+                        </button>
+                        
+                        <!-- NEW: Mystery custom level -->
+                        <button onclick="startGame('mystery')" class="py-2.5 px-4 rounded-xl border border-red-500 bg-red-950/60 hover:bg-red-500/40 text-red-400 font-orbitron font-bold transition-all hover:scale-105 text-xs relative overflow-hidden group">
+                            <span class="relative z-10 animate-pulse text-red-300">??? (단 하나의 노트 ★★★★★)</span>
+                            <span class="absolute inset-0 bg-red-500/10 animate-ping opacity-30"></span>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 text-[10px] text-purple-400 space-y-0.5">
+                        <p>※ [ D, F, J, K ] 키 또는 화면 하단을 클릭하세요.</p>
+                        <p>※ ??? 모드는 단 한개 타일이 훼이크 후 초고속으로 떨어집니다!</p>
+                    </div>
+                </div>
+
+                <!-- Game Over / Results Screen -->
+                <div id="resultScreen" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 text-center z-20 hidden">
+                    <h2 id="resultTitle" class="text-3xl font-orbitron font-black tracking-wider text-cyan-400 neon-text-cyan mb-2">STAGE CLEAR!</h2>
+                    <p id="resultSubtitle" class="text-xs text-purple-300 mb-6">최종 결과 리포트</p>
+
+                    <div id="mysteryReasonPanel" class="w-full max-w-xs mb-3 bg-red-950/30 border border-red-900/60 rounded-xl p-3 text-xs text-red-300 hidden">
+                        <span class="font-bold text-red-400 font-orbitron block mb-1">DETECTION SIGNAL FAILED:</span>
+                        <span id="mysteryReasonText"></span>
+                    </div>
+
+                    <div class="w-full max-w-xs bg-purple-950/30 border border-purple-900 rounded-xl p-4 mb-6 text-sm text-purple-200 flex flex-col gap-2">
+                        <div class="flex justify-between border-b border-purple-900/60 pb-1.5"><span class="text-purple-400">최종 점수:</span> <span id="resScore" class="font-orbitron font-bold text-cyan-400">0</span></div>
+                        <div class="flex justify-between"><span class="text-cyan-400">PERFECT:</span> <span id="resPerfect" class="font-bold">0</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-400">GREAT:</span> <span id="resGreat" class="font-bold">0</span></div>
+                        <div class="flex justify-between"><span class="text-yellow-400">GOOD:</span> <span id="resGood" class="font-bold">0</span></div>
+                        <div class="flex justify-between"><span class="text-rose-500">MISS:</span> <span id="resMiss" class="font-bold">0</span></div>
+                        <div class="flex justify-between border-t border-purple-900/60 pt-1.5"><span class="text-purple-400">최대 콤보:</span> <span id="resMaxCombo" class="font-orbitron font-bold text-pink-500">0</span></div>
+                    </div>
+
+                    <div class="w-full max-w-xs flex gap-3">
+                        <button onclick="retryGame()" class="flex-1 py-2.5 px-4 rounded-xl border border-pink-500 bg-pink-950/40 hover:bg-pink-500/30 text-pink-400 font-orbitron font-bold transition-all hover:scale-105 text-sm">
+                            다시 도전
+                        </button>
+                        <button onclick="backToMenu()" class="flex-1 py-2.5 px-4 rounded-xl border border-purple-500 bg-purple-950/40 hover:bg-purple-500/30 text-purple-200 font-orbitron font-bold transition-all hover:scale-105 text-sm">
+                            메뉴로
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full lg:w-1/4 flex flex-col gap-4">
+            <div id="glitchPanel" class="bg-black/40 border border-purple-900 rounded-2xl p-5 flex flex-col gap-4 backdrop-blur-sm transition-all duration-200">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xs font-orbitron uppercase tracking-widest text-pink-400 font-bold">SYSTEM MODIFIERS</h2>
+                    <span id="currentDiffBadge" class="text-[10px] px-2 py-0.5 rounded bg-purple-950 border border-purple-800 font-orbitron text-purple-300">NONE</span>
+                </div>
+
+                <p id="glitchPanelDesc" class="text-xs text-purple-300 leading-relaxed">
+                    어려움 난이도에서는 비트 신호 왜곡 및 극단적인 공간 글리치가 발생합니다:
+                </p>
+
+                <div id="glitchModifiersList" class="flex flex-col gap-2.5 text-xs">
+                    <!-- Mod 1 -->
+                    <div id="modWavy" class="flex items-center gap-3 p-2.5 rounded-xl border border-purple-950 bg-purple-950/10 opacity-40 transition-all">
+                        <div class="w-2.5 h-2.5 rounded-full bg-pink-500"></div>
+                        <div class="flex-grow">
+                            <div class="font-bold text-pink-400 font-orbitron">SINE WAVY</div>
+                            <div class="text-[10px] text-purple-300">노트가 거대한 S자 모양을 그리며 다이내믹하게 휩씁니다.</div>
+                        </div>
+                    </div>
+                    <!-- Mod 2 -->
+                    <div id="modStutter" class="flex items-center gap-3 p-2.5 rounded-xl border border-purple-950 bg-purple-950/10 opacity-40 transition-all">
+                        <div class="w-2.5 h-2.5 rounded-full bg-cyan-500"></div>
+                        <div class="flex-grow">
+                            <div class="font-bold text-cyan-400 font-orbitron">STUTTER FREEZE</div>
+                            <div class="text-[10px] text-purple-300">내려오다 공중에서 완전히 멈춰 선 후 급가속 돌진!</div>
+                        </div>
+                    </div>
+                    <!-- Mod 3 -->
+                    <div id="modTeleport" class="flex items-center gap-3 p-2.5 rounded-xl border border-purple-950 bg-purple-950/10 opacity-40 transition-all">
+                        <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                        <div class="flex-grow">
+                            <div class="font-bold text-yellow-400 font-orbitron">MATRIX WARP</div>
+                            <div class="text-[10px] text-purple-300">타격 직전 다시 하늘 위로 텔레포트되어 낙하합니다!</div>
+                        </div>
+                    </div>
+                    <!-- Mod 4 (YoYo) -->
+                    <div id="modYoyo" class="flex items-center gap-3 p-2.5 rounded-xl border border-purple-950 bg-purple-950/10 opacity-40 transition-all">
+                        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                        <div class="flex-grow">
+                            <div class="font-bold text-emerald-400 font-orbitron">YO-YO REVERSE</div>
+                            <div class="text-[10px] text-purple-300">중력을 무시하고 다시 위로 올라갔다 정박자에 하강!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="glitchPanelTip" class="border-t border-purple-900 pt-3 text-[10px] text-purple-400 leading-relaxed">
+                    노트 개수는 적지만 예측을 불허하는 변칙 하강 시스템입니다. 오직 판정선의 타이밍 감각에만 전념하세요!
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-4 border-t border-purple-900/40 text-center text-xs text-purple-500">
+        <p>© 2026 NEON BEAT SLICER. All Rights Reserved. Built with Web Audio Synthetic Beat Engine.</p>
+    </footer>
+
+    <script>
+        // --- Web Audio Synthesizer & Sequencer ---
+        let audioCtx = null;
+        let isPlaying = false;
+        let bpm = 125;
+        let stepDuration = 0; 
+        let nextNoteTime = 0;
+        let currentStep = 0;
+        let timerId = null;
+
+        // Custom Sound System Initiator
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // --- Sound Synthesizers ---
+        function synthKick(time) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.setValueAtTime(150, time);
+            osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.25);
+            
+            gain.gain.setValueAtTime(1.0, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.25);
+            
+            osc.start(time);
+            osc.stop(time + 0.25);
+        }
+
+        function synthHat(time) {
+            const bufferSize = audioCtx.sampleRate * 0.05;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 7000;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.2, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.05);
+            
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            source.start(time);
+            source.stop(time + 0.05);
+        }
+
+        function synthBass(time, freq) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, time);
+            
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(400, time);
+            filter.frequency.exponentialRampToValueAtTime(80, time + 0.2);
+            
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            gain.gain.setValueAtTime(0.4, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+            
+            osc.start(time);
+            osc.stop(time + 0.2);
+        }
+
+        function synthLead(time, freq) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, time);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            gain.gain.setValueAtTime(0.18, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.15);
+            
+            osc.start(time);
+            osc.stop(time + 0.15);
+        }
+
+        // Special warning sound effect for mystery drop
+        function synthWarningSiren() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.linearRampToValueAtTime(900, now + 0.3);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+            
+            osc.start(now);
+            osc.stop(now + 0.35);
+        }
+
+        function synthHitFeedback() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.03);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // Notes sequences maps
+        const CHORDS_EASY = {
+            bass: [55, 55, 55, 55, 65.4, 65.4, 65.4, 65.4, 73.4, 73.4, 73.4, 73.4, 49, 49, 49, 49],
+            lead: [220, 0, 261, 0, 293, 0, 329, 0, 293, 0, 261, 0, 220, 0, 196, 0]
+        };
+
+        const CHORDS_NORMAL = {
+            bass: [55, 55, 65.4, 65.4, 73.4, 73.4, 55, 55, 87.3, 87.3, 98, 98, 73.4, 73.4, 65.4, 65.4],
+            lead: [220, 261, 293, 329, 392, 329, 293, 261, 349, 392, 440, 392, 293, 329, 261, 220]
+        };
+
+        const CHORDS_HARD = {
+            bass: [55, 110, 65.4, 130.8, 73.4, 146.8, 87.3, 174.6, 98, 196, 110, 220, 73.4, 146.8, 65.4, 130.8],
+            lead: [440, 523, 587, 659, 784, 659, 587, 523, 698, 784, 880, 784, 587, 659, 523, 440]
+        };
+
+        // --- Game Play Configurations ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = 0;
+        let height = 0;
+
+        function resizeCanvas() {
+            width = canvas.parentElement.clientWidth;
+            height = canvas.parentElement.clientHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let difficulty = 'easy';
+        let noteSpeed = 6; 
+        let travelDuration = 1.6; // travel duration of falling note from y=0 to hitzone
+        let hitZoneY = 0; 
+
+        // Score variables
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let hitStats = { perfect: 0, great: 0, good: 0, miss: 0 };
+        let consecutiveMisses = 0; 
+
+        // Playback arrays
+        let notes = [];
+        let particles = [];
+        let keyGlow = [false, false, false, false];
+
+        // Glitch modifiers tracking
+        let activeGlitches = { wavy: false, stutter: false, teleport: false, yoyo: false, chaos: false };
+
+        // --- NEW: Mystery Level Variables ---
+        let mysteryNote = null;
+        let mysteryStartTime = 0;
+        let mysteryTriggerDelay = 0; // Random target delay (10-15s)
+        let mysteryState = 'none'; // 'none', 'hover', 'drop', 'hit'
+        let mysteryTravelDuration = 0.35; // lighting fast descent (350ms)
+        let mysteryFailReason = ""; // detailed game over reporter
+        let hoverLastX = 0;
+        let hoverLastY = 0;
+
+        const HIT_WINDOW_PERFECT = 0.05; 
+        const HIT_WINDOW_GREAT = 0.10; 
+        const HIT_WINDOW_GOOD = 0.15; 
+        const MISS_THRESHOLD = 0.18; 
+
+        function getLaneX(laneIndex) {
+            const laneWidth = width / 4;
+            return laneWidth * laneIndex + laneWidth / 2;
+        }
+
+        // --- STREAMING_CHUNK: Scheduling rhythm logic ---
+        // Web Audio beat scheduling & generation
+        function scheduleNextBeat() {
+            const audioBufferTime = travelDuration; 
+            
+            while (nextNoteTime < audioCtx.currentTime + 0.1) {
+                const targetSoundTime = nextNoteTime + audioBufferTime;
+                
+                playBeatInstruments(currentStep, targetSoundTime);
+                
+                // Do not spawn random notes in Mystery mode
+                if (difficulty !== 'mystery') {
+                    generateGameplayNotes(currentStep, targetSoundTime);
+                }
+                
+                nextNoteTime += stepDuration;
+                currentStep = (currentStep + 1) % 16;
+            }
+            timerId = setTimeout(scheduleNextBeat, 25);
+        }
+
+        function playBeatInstruments(step, time) {
+            // Mystery mode custom suspense ambient sounds
+            if (difficulty === 'mystery') {
+                if (step % 4 === 0) {
+                    synthKick(time);
+                }
+                if (step % 2 === 1) {
+                    synthHat(time * 0.9);
+                }
+                if (step === 0) {
+                    synthBass(time, 41.2); // Low tension pad
+                }
+                return;
+            }
+
+            const chords = (difficulty === 'easy') ? CHORDS_EASY : (difficulty === 'normal') ? CHORDS_NORMAL : CHORDS_HARD;
+            
+            if (step % 4 === 0) {
+                synthKick(time);
+            }
+            if (step % 2 === 1) {
+                synthHat(time);
+            }
+            
+            const bassNote = chords.bass[step];
+            if (bassNote > 0) {
+                synthBass(time, bassNote);
+            }
+            
+            const leadNote = chords.lead[step];
+            if (leadNote > 0 && step % 2 === 0) {
+                synthLead(time, leadNote);
+            }
+        }
+
+        function generateGameplayNotes(step, targetAudioTime) {
+            let spawnRate = 0.16; 
+            if (difficulty === 'normal') spawnRate = 0.25;
+            if (difficulty === 'hard') spawnRate = 0.30; 
+
+            // Constrain rhythm positions for clean spacing
+            if (difficulty === 'easy' && step % 4 !== 0) return;
+            if (difficulty === 'normal' && step % 2 !== 0) return;
+            if (difficulty === 'hard' && step % 2 !== 0) return; 
+
+            if (Math.random() < spawnRate) {
+                const lane = Math.floor(Math.random() * 4);
+
+                let noteType = 'normal';
+                if (difficulty === 'hard') {
+                    const types = ['wavy', 'stutter', 'teleport', 'yoyo', 'chaos'];
+                    noteType = types[Math.floor(Math.random() * types.length)];
+                }
+
+                const spawnTime = targetAudioTime - travelDuration;
+
+                notes.push({
+                    id: Math.random().toString(36).substr(2, 9),
+                    lane: lane,
+                    spawnTime: spawnTime,
+                    targetTime: targetAudioTime,
+                    type: noteType,
+                    teleported: false,
+                    yoyoBack: false,
+                    xOffset: 0,
+                    missed: false,
+                    seed: Math.random() 
+                });
+            }
+        }
+
+        // --- STREAMING_CHUNK: Processing user inputs ---
+        function triggerStrike(laneIndex) {
+            if (!isPlaying || !audioCtx) return;
+
+            keyGlow[laneIndex] = true;
+            setTimeout(() => { keyGlow[laneIndex] = false; }, 100);
+
+            synthHitFeedback();
+
+            const now = audioCtx.currentTime;
+
+            // --- SPECIAL INPUT LOGIC: MYSTERY LEVEL ---
+            if (difficulty === 'mystery' && mysteryNote) {
+                const targetTime = mysteryStartTime + mysteryTriggerDelay;
+                const dropStartTime = targetTime - mysteryTravelDuration;
+
+                // 1. Hover stage: Foolish premature press leads to immediate explosion
+                if (now < dropStartTime) {
+                    mysteryFailReason = "훼이크 모션에 낚여 너무 일찍 키를 입력했습니다!";
+                    endGame(false);
+                    return;
+                }
+
+                // 2. Drop stage: Checking exact strike criteria
+                const diff = Math.abs(now - targetTime);
+
+                // Wrong lane choice
+                if (laneIndex !== mysteryNote.lane) {
+                    mysteryFailReason = "타일이 떨어지는 올바른 라인을 치지 못했습니다!";
+                    endGame(false);
+                    return;
+                }
+
+                // Correct lane but check precision (ONLY Perfect is accepted!)
+                if (diff <= HIT_WINDOW_PERFECT) {
+                    score = 999999;
+                    combo = 1;
+                    maxCombo = 1;
+                    hitStats.perfect = 1;
+                    createHitParticles(getLaneX(laneIndex), hitZoneY, '#00f0ff');
+                    createHitParticles(getLaneX(laneIndex), hitZoneY, '#ff007f');
+                    mysteryState = 'hit';
+                    endGame(true); // Immediate glorious Stage Clear!
+                } else if (diff <= HIT_WINDOW_GOOD) {
+                    // Touched but not PERFECT
+                    mysteryFailReason = "타격 타이밍이 완벽하지 못했습니다! (오직 PERFECT 판정만 허용)";
+                    endGame(false);
+                } else {
+                    // Late press
+                    mysteryFailReason = "타일을 너무 늦게 눌렀습니다!";
+                    endGame(false);
+                }
+                return;
+            }
+
+            // Standard levels target mechanics
+            const laneNotes = notes.filter(n => n.lane === laneIndex && !n.missed);
+            if (laneNotes.length === 0) return;
+
+            let nearestNote = laneNotes[0];
+            let minDiff = Infinity;
+            
+            for (let note of laneNotes) {
+                let diff = Math.abs(now - note.targetTime);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    nearestNote = note;
+                }
+            }
+
+            if (minDiff <= HIT_WINDOW_GOOD) {
+                let judgment = "GOOD";
+                let scoreAdd = 40;
+                let statKey = "good";
+
+                if (minDiff <= HIT_WINDOW_PERFECT) {
+                    judgment = "PERFECT";
+                    scoreAdd = 100;
+                    statKey = "perfect";
+                    createHitParticles(getLaneX(laneIndex), hitZoneY, '#00f0ff');
+                } else if (minDiff <= HIT_WINDOW_GREAT) {
+                    judgment = "GREAT";
+                    scoreAdd = 70;
+                    statKey = "great";
+                    createHitParticles(getLaneX(laneIndex), hitZoneY, '#ff007f');
+                } else {
+                    createHitParticles(getLaneX(laneIndex), hitZoneY, '#fffb00');
+                }
+
+                score += scoreAdd;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                hitStats[statKey]++;
+                
+                consecutiveMisses = 0;
+                updateLifeUI();
+
+                triggerJudgmentSplash(judgment, combo);
+                updateStatsUI();
+
+                notes = notes.filter(n => n.id !== nearestNote.id);
+            }
+        }
+
+        // Key listeners
+        const keyMap = { 'd': 0, 'D': 0, 'f': 1, 'F': 1, 'j': 2, 'J': 2, 'k': 3, 'K': 3 };
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (keyMap[e.key] !== undefined) {
+                e.preventDefault();
+                triggerStrike(keyMap[e.key]);
+            }
+        });
+
+        // Mobile touch triggers
+        for (let i = 0; i < 4; i++) {
+            const btn = document.getElementById(`btnLane${i}`);
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                triggerStrike(i);
+            });
+        }
+
+        function updateStatsUI() {
+            document.getElementById('scoreVal').innerText = String(score).padStart(7, '0');
+            document.getElementById('comboVal').innerText = combo;
+            document.getElementById('maxComboVal').innerText = maxCombo;
+            document.getElementById('statPerfect').innerText = hitStats.perfect;
+            document.getElementById('statGreat').innerText = hitStats.great;
+            document.getElementById('statGood').innerText = hitStats.good;
+            document.getElementById('statMiss').innerText = hitStats.miss;
+        }
+
+        function updateLifeUI() {
+            const container = document.getElementById('lifeContainer');
+            const blocks = container.children;
+            const activeLife = 5 - consecutiveMisses;
+
+            for (let i = 0; i < 5; i++) {
+                if (i < activeLife) {
+                    blocks[i].className = "w-2.5 h-4 rounded-sm bg-pink-500 neon-border-magenta transition-all duration-150";
+                } else {
+                    blocks[i].className = "w-2.5 h-4 rounded-sm bg-purple-950/60 border border-purple-900 shadow-none transition-all duration-150 opacity-40";
+                }
+            }
+        }
+
+        function triggerJudgmentSplash(judgment, currentCombo) {
+            const textEl = document.getElementById('judgmentText');
+            const comboEl = document.getElementById('comboCounter');
+
+            textEl.innerText = judgment;
+            textEl.className = "text-4xl font-orbitron font-black uppercase tracking-widest scale-125 opacity-100 transition-none";
+
+            if (judgment === "PERFECT") {
+                textEl.style.color = '#00f0ff';
+                textEl.style.textShadow = '0 0 12px #00f0ff';
+            } else if (judgment === "GREAT") {
+                textEl.style.color = '#ff007f';
+                textEl.style.textShadow = '0 0 12px #ff007f';
+            } else if (judgment === "GOOD") {
+                textEl.style.color = '#fffb00';
+                textEl.style.textShadow = '0 0 12px #fffb00';
+            } else {
+                textEl.style.color = '#ff2c2c';
+                textEl.style.textShadow = '0 0 12px #ff2c2c';
+            }
+
+            if (currentCombo > 2) {
+                comboEl.innerText = `${currentCombo} COMBO`;
+                comboEl.style.opacity = '1';
+            } else {
+                comboEl.style.opacity = '0';
+            }
+
+            setTimeout(() => {
+                textEl.className = "text-4xl font-orbitron font-black uppercase tracking-widest scale-90 opacity-0 transition-all duration-300";
+            }, 200);
+        }
+
+        function createHitParticles(x, y, color) {
+            const count = 12 + Math.floor(Math.random() * 8);
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 6;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 2 + Math.random() * 3,
+                    color: color,
+                    alpha: 1,
+                    decay: 0.02 + Math.random() * 0.03
+                });
+            }
+        }
+
+        // --- STREAMING_CHUNK: Core game loops ---
+        function gameLoop() {
+            if (!isPlaying) return;
+
+            hitZoneY = height - 120;
+
+            ctx.fillStyle = '#05020c';
+            ctx.fillRect(0, 0, width, height);
+
+            drawGameLanes();
+
+            const now = audioCtx.currentTime;
+
+            updateGlitchSidebarAlerts();
+            
+            if (difficulty === 'mystery') {
+                drawAndProcessMysteryNote(now);
+            } else {
+                drawAndProcessNotes(now);
+            }
+            
+            drawAndProcessParticles();
+            drawHitZoneBaseline();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function drawGameLanes() {
+            const laneWidth = width / 4;
+            
+            for (let i = 0; i < 4; i++) {
+                const x = laneWidth * i;
+                
+                if (keyGlow[i]) {
+                    ctx.fillStyle = 'rgba(139, 92, 246, 0.12)';
+                    ctx.fillRect(x, 0, laneWidth, height);
+                }
+
+                ctx.strokeStyle = 'rgba(107, 33, 168, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = 'rgba(107, 33, 168, 0.25)';
+            ctx.beginPath();
+            ctx.moveTo(width, 0);
+            ctx.lineTo(width, height);
+            ctx.stroke();
+        }
+
+        // --- STREAMING_CHUNK: Crafting the mystery note logic ---
+        function drawAndProcessMysteryNote(now) {
+            if (!mysteryNote) return;
+
+            const targetTime = mysteryStartTime + mysteryTriggerDelay;
+            const dropStartTime = targetTime - mysteryTravelDuration;
+            const elapsed = now - mysteryStartTime;
+
+            let finalX = hoverLastX;
+            let finalY = hoverLastY;
+
+            // --- PHASE 1: HOVER & FAKE MOVE STAGE ---
+            if (now < dropStartTime) {
+                mysteryState = 'hover';
+
+                // Extreme fake: descend up and down
+                const hoverFreqY = 2.4 + Math.sin(elapsed) * 1.8;
+                const baseHoverY = (0.32 + Math.sin(elapsed * hoverFreqY) * 0.18) * hitZoneY;
+
+                // Horizontal wavy zig-zag across columns
+                const hoverFreqX = 3.2 + Math.cos(elapsed) * 1.5;
+                const baseHoverX = (width / 2) + Math.sin(elapsed * hoverFreqX) * (width * 0.32);
+
+                // Add aggressive trembling vibration frequency noise
+                const tremblingStrength = 6 + Math.sin(elapsed * 10) * 4;
+                finalX = baseHoverX + Math.sin(now * 85) * tremblingStrength;
+                finalY = baseHoverY + Math.cos(now * 95) * (tremblingStrength * 0.7);
+
+                hoverLastX = finalX;
+                hoverLastY = finalY;
+
+                // Visual Warning text to build heavy tension
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.8)';
+                ctx.font = 'bold 10px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(`« SIGNAL INTERFERENCE FAKE STAGE »`, width / 2, 80);
+                ctx.fillText(`DO NOT HIT YET!`, width / 2, 100);
+
+                // Render unstable glitch tracking line shadows
+                ctx.save();
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(finalX, 0);
+                ctx.lineTo(finalX, height);
+                ctx.stroke();
+                ctx.restore();
+            } 
+            // --- PHASE 2: INSTANT DROP STAGE ---
+            else if (now >= dropStartTime && now <= targetTime + 0.1) {
+                if (mysteryState === 'hover') {
+                    // Play a shocking trigger warning sound
+                    synthWarningSiren();
+                    mysteryState = 'drop';
+                }
+
+                const progress = (now - dropStartTime) / mysteryTravelDuration; // 0 to 1
+                const clampedProgress = Math.max(0, Math.min(1.1, progress));
+
+                // Lock on targeted lane X coordinate directly
+                finalX = getLaneX(mysteryNote.lane);
+                
+                // Fall down directly from start position to baseline
+                const startY = hoverLastY;
+                finalY = startY + clampedProgress * (hitZoneY - startY);
+
+                // Glow column highlight when launching drop
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+                ctx.fillRect(finalX - (width / 8), 0, width / 4, height);
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = '900 12px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(`« CHARGE DOWN! »`, finalX, finalY - 20);
+            } 
+            // --- PHASE 3: MISSED OVERTIME ---
+            else {
+                if (mysteryState === 'drop') {
+                    mysteryFailReason = "차원 균열 타일을 완전히 놓쳤습니다!";
+                    endGame(false);
+                }
+            }
+
+            // Draw the special Mystery glitch Note Tile
+            ctx.save();
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = '#ff2c2c';
+            ctx.fillStyle = '#ff2c2c'; // Red cyber light
+
+            const noteW = (width / 4) - 20;
+            const noteH = 16;
+            
+            ctx.beginPath();
+            ctx.roundRect(finalX - noteW / 2, finalY - noteH / 2, noteW, noteH, 6);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAndProcessNotes(now) {
+            let localGlitches = { wavy: false, stutter: false, teleport: false, yoyo: false, chaos: false };
+
+            notes.forEach(note => {
+                const elapsed = now - note.spawnTime;
+                let progress = elapsed / travelDuration; // 0.0 to 1.0 (perfect hit timing anchor)
+
+                if (progress > 1.15 && !note.missed) {
+                    note.missed = true;
+                    combo = 0; 
+                    hitStats.miss++;
+                    
+                    consecutiveMisses++;
+                    updateLifeUI();
+                    triggerJudgmentSplash("MISS", 0);
+                    updateStatsUI();
+
+                    if (consecutiveMisses >= 5) {
+                        endGame(false);
+                        return;
+                    }
+                }
+
+                if (progress > 1.3) return;
+
+                // --- CRAZY SPEED / TRAJECTORY DISTORTIONS (HARD MODE Only) ---
+                let visualProgress = progress;
+                let currentX = getLaneX(note.lane);
+
+                if (note.type === 'wavy') {
+                    localGlitches.wavy = true;
+                    const waveAmp = 65; 
+                    const waveFreq = Math.PI * 4; 
+                    note.xOffset = Math.sin(progress * waveFreq) * waveAmp * Math.min(progress, 1.0);
+                }
+                else if (note.type === 'stutter') {
+                    localGlitches.stutter = true;
+                    if (progress < 0.4) {
+                        visualProgress = progress * 1.125; 
+                    } else if (progress < 0.75) {
+                        visualProgress = 0.45; 
+                    } else {
+                        const t = (progress - 0.75) / 0.25; 
+                        visualProgress = 0.45 + t * 0.55;
+                    }
+                }
+                else if (note.type === 'teleport') {
+                    localGlitches.teleport = true;
+                    if (progress < 0.8) {
+                        visualProgress = progress * 1.0625; 
+                    } else if (progress < 0.92) {
+                        visualProgress = 0.2; 
+                    } else {
+                        const t = (progress - 0.92) / 0.08;
+                        visualProgress = 0.2 + t * 0.8;
+                    }
+                }
+                else if (note.type === 'yoyo') {
+                    localGlitches.yoyo = true;
+                    if (progress < 0.5) {
+                        visualProgress = progress * 1.4; 
+                    } else if (progress < 0.8) {
+                        const t = (progress - 0.5) / 0.3;
+                        visualProgress = 0.7 - t * 0.4;
+                    } else {
+                        const t = (progress - 0.8) / 0.2;
+                        visualProgress = 0.3 + t * 0.7;
+                    }
+                }
+                else if (note.type === 'chaos') {
+                    localGlitches.chaos = true;
+                    visualProgress = progress + Math.sin(progress * Math.PI * 4) * 0.18;
+                    visualProgress = Math.max(0, Math.min(1.15, visualProgress));
+                }
+
+                const noteY = visualProgress * hitZoneY;
+                const finalX = currentX + note.xOffset;
+
+                let noteColor = '#00f0ff'; 
+                let shadowColor = '#00f0ff';
+                if (note.lane === 0) { noteColor = '#ff007f'; shadowColor = '#ff007f'; }
+                else if (note.lane === 2) { noteColor = '#fffb00'; shadowColor = '#fffb00'; }
+                else if (note.lane === 3) { noteColor = '#00ff66'; shadowColor = '#00ff66'; }
+
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = shadowColor;
+                
+                ctx.fillStyle = noteColor;
+                const noteW = (width / 4) - 20;
+                const noteH = 16;
+                
+                ctx.beginPath();
+                ctx.roundRect(finalX - noteW / 2, noteY - noteH / 2, noteW, noteH, 6);
+                ctx.fill();
+                ctx.restore();
+
+                if (note.type !== 'normal' && progress < 0.9) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.font = '900 8.5px Orbitron';
+                    ctx.textAlign = 'center';
+                    let tag = "";
+                    if (note.type === 'wavy') tag = "« WAVY »";
+                    if (note.type === 'stutter') tag = "↯ STUTTER";
+                    if (note.type === 'teleport') tag = "✦ WARP";
+                    if (note.type === 'yoyo') tag = "⇅ YO-YO";
+                    if (note.type === 'chaos') tag = "⚠ CHAOS";
+                    ctx.fillText(tag, finalX, noteY - 14);
+                }
+            });
+
+            notes = notes.filter(n => (now - n.spawnTime) / travelDuration <= 1.3);
+            activeGlitches = localGlitches;
+        }
+
+        // --- STREAMING_CHUNK: Processing sidebar alert animations ---
+        function updateGlitchSidebarAlerts() {
+            const modWavy = document.getElementById('modWavy');
+            const modStutter = document.getElementById('modStutter');
+            const modTeleport = document.getElementById('modTeleport');
+            const modYoyo = document.getElementById('modYoyo');
+            const glitchPanel = document.getElementById('glitchPanel');
+
+            let anyActive = false;
+
+            if (activeGlitches.wavy) {
+                modWavy.style.opacity = '1.0';
+                modWavy.classList.add('neon-border-magenta');
+                anyActive = true;
+            } else {
+                modWavy.style.opacity = '0.4';
+                modWavy.classList.remove('neon-border-magenta');
+            }
+
+            if (activeGlitches.stutter) {
+                modStutter.style.opacity = '1.0';
+                modStutter.classList.add('neon-border-cyan');
+                anyActive = true;
+            } else {
+                modStutter.style.opacity = '0.4';
+                modStutter.classList.remove('neon-border-cyan');
+            }
+
+            if (activeGlitches.teleport) {
+                modTeleport.style.opacity = '1.0';
+                modTeleport.style.borderColor = '#fffb00';
+                modTeleport.style.boxShadow = '0 0 10px #fffb00';
+                anyActive = true;
+            } else {
+                modTeleport.style.opacity = '0.4';
+                modTeleport.style.borderColor = 'transparent';
+                modTeleport.style.boxShadow = 'none';
+            }
+
+            if (activeGlitches.yoyo || activeGlitches.chaos) {
+                modYoyo.style.opacity = '1.0';
+                modYoyo.style.borderColor = '#10b981';
+                modYoyo.style.boxShadow = '0 0 10px #10b981';
+                anyActive = true;
+            } else {
+                modYoyo.style.opacity = '0.4';
+                modYoyo.style.borderColor = 'transparent';
+                modYoyo.style.boxShadow = 'none';
+            }
+
+            if (anyActive) {
+                glitchPanel.classList.add('glitch-active');
+            } else {
+                glitchPanel.classList.remove('glitch-active');
+            }
+        }
+
+        function drawAndProcessParticles() {
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            particles = particles.filter(p => p.alpha > 0);
+        }
+
+        function drawHitZoneBaseline() {
+            ctx.save();
+            ctx.fillStyle = 'rgba(10, 5, 27, 0.75)';
+            ctx.fillRect(0, hitZoneY - 20, width, 40);
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#8b5cf6';
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, hitZoneY);
+            ctx.lineTo(width, hitZoneY);
+            ctx.stroke();
+            ctx.restore();
+
+            for (let i = 0; i < 4; i++) {
+                const cx = getLaneX(i);
+                
+                let activeColor = '#8b5cf6';
+                if (keyGlow[i]) {
+                    if (i === 0) activeColor = '#ff007f';
+                    else if (i === 1) activeColor = '#00f0ff';
+                    else if (i === 2) activeColor = '#fffb00';
+                    else activeColor = '#00ff66';
+                }
+
+                ctx.save();
+                ctx.shadowBlur = keyGlow[i] ? 15 : 4;
+                ctx.shadowColor = activeColor;
+                ctx.strokeStyle = activeColor;
+                ctx.lineWidth = keyGlow[i] ? 4 : 2;
+                ctx.fillStyle = keyGlow[i] ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0,0,0,0.4)';
+                
+                ctx.beginPath();
+                ctx.arc(cx, hitZoneY, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // --- STREAMING_CHUNK: Managing state orchestrations ---
+        function startGame(selectedDifficulty) {
+            initAudio();
+            
+            difficulty = selectedDifficulty;
+            
+            // System setup updates based on mode chosen
+            if (difficulty === 'easy') {
+                bpm = 110;
+                noteSpeed = 5;
+                document.getElementById('currentDiffBadge').className = "text-[10px] px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800 font-orbitron text-emerald-300";
+            } else if (difficulty === 'normal') {
+                bpm = 128;
+                noteSpeed = 7;
+                document.getElementById('currentDiffBadge').className = "text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 font-orbitron text-cyan-300";
+            } else if (difficulty === 'hard') {
+                bpm = 142;
+                noteSpeed = 9.5;
+                document.getElementById('currentDiffBadge').className = "text-[10px] px-2 py-0.5 rounded bg-pink-950 border border-pink-800 font-orbitron text-pink-300";
+            } else if (difficulty === 'mystery') {
+                bpm = 135;
+                noteSpeed = 12; // Hyper sonic speed
+                document.getElementById('currentDiffBadge').className = "text-[10px] px-2 py-0.5 rounded bg-red-950 border border-red-800 font-orbitron text-red-400 animate-pulse";
+            }
+
+            stepDuration = 60 / bpm / 4; 
+
+            // Clear scores and indicators
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            consecutiveMisses = 0;
+            hitStats = { perfect: 0, great: 0, good: 0, miss: 0 };
+            notes = [];
+            particles = [];
+            mysteryFailReason = "";
+            mysteryState = 'none';
+
+            // UI adjustments
+            document.getElementById('currentDiffBadge').innerText = selectedDifficulty.toUpperCase();
+            
+            if (difficulty === 'mystery') {
+                document.getElementById('glitchPanelDesc').innerHTML = "숨겨진 차원 왜곡 난이도입니다:<br><span class='text-red-400 font-bold'>오직 한 개의 타일만 등장하며 PERFECT 외에는 즉시 사망합니다!</span>";
+                document.getElementById('glitchPanelTip').innerText = "낚시성 흔들기가 끝날 때까지 대기하다가, 라인으로 고속 질주할 때 정박자에 슬라이싱 하십시오.";
+                document.getElementById('signalStabilityLabel').innerText = "CORRUPTED RIFT SIGNAL";
+                document.getElementById('systemLed').className = "w-2.5 h-2.5 rounded-full bg-red-500 animate-ping";
+                document.getElementById('systemStatusText').innerText = "CRITICAL GLITCH DETECTED";
+            } else {
+                document.getElementById('glitchPanelDesc').innerText = "어려움 난이도에서는 비트 신호 왜곡 및 극단적인 공간 글리치가 발생합니다:";
+                document.getElementById('glitchPanelTip').innerText = "노트 개수는 적지만 예측을 불허하는 변칙 하강 시스템입니다. 오직 판정선의 타이밍 감각에만 전념하세요!";
+                document.getElementById('signalStabilityLabel').innerText = "SIGNAL STABILITY";
+                document.getElementById('systemLed').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                document.getElementById('systemStatusText').innerText = "SYSTEM ACTIVE";
+            }
+
+            updateStatsUI();
+            updateLifeUI();
+
+            document.getElementById('startScreen').classList.add('opacity-0');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gamePlayHUD').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('startScreen').classList.add('hidden');
+            }, 300);
+
+            isPlaying = true;
+            nextNoteTime = audioCtx.currentTime + 0.1;
+            currentStep = 0;
+
+            // --- CHUNK: Mystery exclusive note initialization ---
+            if (difficulty === 'mystery') {
+                mysteryStartTime = audioCtx.currentTime;
+                // Generate a random delay between 10 to 15 seconds
+                mysteryTriggerDelay = 10 + Math.random() * 5; 
+                
+                mysteryNote = {
+                    lane: Math.floor(Math.random() * 4), // Decided target column
+                    type: 'mystery',
+                    seed: Math.random()
+                };
+            } else {
+                mysteryNote = null;
+            }
+            
+            scheduleNextBeat();
+            gameLoop();
+
+            // Clear after 45 seconds (Not applicable in mystery mode since it handles its own exit)
+            if (difficulty !== 'mystery') {
+                setTimeout(() => {
+                    if (isPlaying) endGame(true); 
+                }, 45000);
+            }
+        }
+
+        // --- STREAMING_CHUNK: Designing termination evaluation flow ---
+        function endGame(isCleared = true) {
+            isPlaying = false;
+            clearTimeout(timerId);
+
+            document.getElementById('gamePlayHUD').classList.add('hidden');
+            notes = [];
+
+            const resTitle = document.getElementById('resultTitle');
+            const resSubtitle = document.getElementById('resultSubtitle');
+            const mysteryPanel = document.getElementById('mysteryReasonPanel');
+
+            if (difficulty === 'mystery') {
+                if (isCleared && mysteryState === 'hit') {
+                    resTitle.innerText = "STAGE CLEAR!";
+                    resTitle.className = "text-3xl font-orbitron font-black tracking-wider text-cyan-400 neon-text-cyan mb-2";
+                    resSubtitle.innerText = "신의 손끝! 차원의 훼이크 타일을 완벽한 타이밍에 요격하셨습니다.";
+                    mysteryPanel.classList.add('hidden');
+                } else {
+                    resTitle.innerText = "SYSTEM SHUTDOWN";
+                    resTitle.className = "text-3xl font-orbitron font-black tracking-wider text-rose-500 neon-text-magenta mb-2";
+                    resSubtitle.innerText = "단 하나의 오차가 차원 안정성을 파괴했습니다.";
+                    mysteryPanel.classList.remove('hidden');
+                    document.getElementById('mysteryReasonText').innerText = mysteryFailReason || "타일을 타격하지 못해 시그널을 유실했습니다.";
+                }
+            } else {
+                mysteryPanel.classList.add('hidden');
+                if (isCleared) {
+                    resTitle.innerText = "STAGE CLEAR!";
+                    resTitle.className = "text-3xl font-orbitron font-black tracking-wider text-cyan-400 neon-text-cyan mb-2";
+                    resSubtitle.innerText = "축하합니다! 변칙 시퀀스 필터링을 성공적으로 마쳤습니다.";
+                } else {
+                    resTitle.innerText = "GAME OVER";
+                    resTitle.className = "text-3xl font-orbitron font-black tracking-wider text-rose-500 neon-text-magenta mb-2";
+                    resSubtitle.innerText = "5회 연속 MISS로 인한 시스템 무결성 셧다운";
+                }
+            }
+
+            document.getElementById('resScore').innerText = String(score).padStart(7, '0');
+            document.getElementById('resPerfect').innerText = hitStats.perfect;
+            document.getElementById('resGreat').innerText = hitStats.great;
+            document.getElementById('resGood').innerText = hitStats.good;
+            document.getElementById('resMiss').innerText = hitStats.miss;
+            document.getElementById('resMaxCombo').innerText = maxCombo;
+
+            document.getElementById('resultScreen').classList.remove('hidden');
+        }
+
+        function retryGame() {
+            startGame(difficulty);
+        }
+
+        function quitGame() {
+            isPlaying = false;
+            clearTimeout(timerId);
+            notes = [];
+            particles = [];
+            consecutiveMisses = 0;
+            mysteryNote = null;
+            
+            document.getElementById('gamePlayHUD').classList.add('hidden');
+            backToMenu();
+        }
+
+        function backToMenu() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            
+            document.getElementById('systemLed').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+            document.getElementById('systemStatusText').innerText = "System Ready";
+
+            setTimeout(() => {
+                document.getElementById('startScreen').classList.remove('opacity-0');
+            }, 50);
+        }
+    </script>
+</body>
+</html>
